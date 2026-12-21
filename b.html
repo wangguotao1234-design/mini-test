@@ -3,38 +3,58 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mini App bbb测试</title>
+  <title>Mini App B</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     body { font-family: sans-serif; padding: 20px; }
+    #badge { display: inline-block; background: #e67e22; color: #fff; padding: 2px 10px; border-radius: 4px; }
+    pre { background: #f5f5f5; padding: 10px; border-radius: 6px; font-size: 12px; white-space: pre-wrap; word-break: break-all; }
+    .row { margin: 10px 0; }
   </style>
 </head>
 <body>
-  <h2>Telegram Mini App bbb测试</h2>
-  <p id="user-info">正在读取用户信息...</p>
+  <h2><span id="badge">B</span> Mini App B</h2>
+
+  <div class="row">
+    <a href="a.html">切换到 A 页面</a>
+  </div>
+
+  <div class="row">当前 URL：<code id="url"></code></div>
+  <div class="row">Query 参数：<code id="query"></code></div>
+  <div class="row">打开者信息：<code id="user-info">读取中...</code></div>
+  <div class="row">initData：<code id="init-data">无</code></div>
+
   <button id="ping-btn">点我测试主按钮</button>
 
+  <pre id="log"></pre>
+
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
+    const APP = 'B';
+    document.getElementById('url').textContent = location.href;
+    document.getElementById('query').textContent = location.search || '(无)';
 
-    const user = tg.initDataUnsafe?.user;
-    document.getElementById("user-info").textContent = user
-      ? `你好，${user.first_name}（ID: ${user.id}）`
-      : "未检测到 Telegram 用户上下文（请从 Telegram 内打开）";
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const user = tg.initDataUnsafe?.user;
+      document.getElementById('user-info').textContent =
+        user ? `${user.id} / ${user.first_name || ''} ${user.last_name || ''}` : '无（非 Telegram 环境或未授权）';
+      document.getElementById('init-data').textContent = tg.initData ? `${tg.initData.length} 字符` : '无';
+    }
 
-    tg.MainButton.setText("关闭 Mini App");
-    tg.MainButton.show();
-    tg.MainButton.onClick(() => tg.close());
+    const log = document.getElementById('log');
+    const logLine = (msg) => { log.textContent += `[${new Date().toLocaleTimeString()}] ${msg}\n`; };
 
-    document.getElementById("ping-btn").addEventListener("click", () => {
-      tg.HapticFeedback?.impactOccurred("medium");
-      tg.showPopup({
-        title: "测试成功",
-        message: "WebApp API 已正常响应！"
-      });
+    document.getElementById('ping-btn').addEventListener('click', () => {
+      logLine(`APP ${APP} 按钮被点击，url=${location.href}`);
+      if (tg) {
+        tg.HapticFeedback?.impactOccurred('light');
+        tg.showPopup({ title: 'APP ' + APP, message: '主按钮测试成功', buttons: [{ type: 'ok' }] });
+      }
     });
+
+    logLine(`页面加载完成：APP ${APP}`);
   </script>
 </body>
 </html>
