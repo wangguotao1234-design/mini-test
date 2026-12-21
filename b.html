@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini App bbb测试</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+  </style>
+</head>
+<body>
+  <h2>Telegram Mini App bbb测试</h2>
+  <p id="user-info">正在读取用户信息...</p>
+  <button id="ping-btn">点我测试主按钮</button>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    const user = tg.initDataUnsafe?.user;
+    document.getElementById("user-info").textContent = user
+      ? `你好，${user.first_name}（ID: ${user.id}）`
+      : "未检测到 Telegram 用户上下文（请从 Telegram 内打开）";
+
+    tg.MainButton.setText("关闭 Mini App");
+    tg.MainButton.show();
+    tg.MainButton.onClick(() => tg.close());
+
+    document.getElementById("ping-btn").addEventListener("click", () => {
+      tg.HapticFeedback?.impactOccurred("medium");
+      tg.showPopup({
+        title: "测试成功",
+        message: "WebApp API 已正常响应！"
+      });
+    });
+  </script>
+</body>
+</html>
